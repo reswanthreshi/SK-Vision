@@ -183,6 +183,7 @@ const DPR = Math.min(devicePixelRatio || 1, 2);
 const camera = new THREE.PerspectiveCamera(66, W / H, 1, 20000);
 const stereoCam = new THREE.StereoCamera();
 stereoCam.eyeSep = 64;
+stereoCam.aspect = 0.5;
 
 const scene = new THREE.Scene();
 const sceneR = new THREE.Scene();
@@ -209,6 +210,7 @@ function resize() {
   const ew = eyeW();
   camera.aspect = ew / H;
   camera.updateProjectionMatrix();
+  stereoCam.aspect = 0.5;
   css.setSize(ew, H);
   cssR.setSize(ew, H);
   gl.setSize(W, H, false);
@@ -265,7 +267,6 @@ function makePanel(html, w, cls, dist) {
   el._obj = o;
   scene.add(o);
 
-  // Clone element into right-eye CSS3D scene (no duplicate IDs, muted YouTube iframe)
   const elR = el.cloneNode(true);
   elR.style.pointerEvents = 'none';
   elR.removeAttribute('id');
@@ -292,21 +293,18 @@ function syncMirrors() {
     dst.quaternion.copy(src.quaternion);
     dst.scale.copy(src.scale);
 
-    // Sync clock/text panels
     if (src.element.dataset.syncText) {
       const sB = src.element.querySelector('b');
       const dB = dst.element.querySelector('b');
       if (sB && dB && dB.textContent !== sB.textContent) dB.textContent = sB.textContent;
     }
 
-    // Sync input field (virtual keyboard)
     const sInp = src.element.querySelector('input');
     const dInp = dst.element.querySelector('input');
     if (sInp && dInp && dInp.value !== sInp.value) {
       dInp.value = sInp.value;
     }
 
-    // Sync iframe src (YouTube or Browser)
     const sIf = src.element.querySelector('iframe');
     const dIf = dst.element.querySelector('iframe');
     if (sIf && dIf && sIf.src && dIf.dataset.baseSrc !== sIf.src) {
@@ -317,7 +315,6 @@ function syncMirrors() {
 }
 
 /* ---------- Floating Panels ---------- */
-// 1. YouTube Video Panel
 const vid = makePanel(`
   <div class="scr"><iframe id="ytFrame" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen src="https://www.youtube.com/embed/aqz-KE-bpKQ?autoplay=0&mute=1&playsinline=1"></iframe></div>
   <div class="grab"></div>
@@ -326,7 +323,6 @@ const vid = makePanel(`
     <button data-act="toggleKb">Keyboard</button>
   </div>`, 560, '', 1550);
 
-// 2. Virtual Keyboard Panel
 const kbRows = [
   ['1','2','3','4','5','6','7','8','9','0'],
   ['q','w','e','r','t','y','u','i','o','p'],
@@ -352,11 +348,9 @@ const kbHtml = `
   </div>`;
 const kb = makePanel(kbHtml, 520, '', 1480);
 
-// 3. Clock Panel
 const clk = makePanel(`<div class="clk"><b id="clkT">12:00</b><span>SK Vision Stereo</span></div><div class="grab"></div>`, 300, '', 1450);
 clk.element.dataset.syncText = '1';
 
-// 4. Browser Panel
 const web = makePanel(`
   <div class="wbar"><button data-act="wClose">Close Browser</button></div>
   <div class="wbox"><iframe id="webFrame" src="https://en.m.wikipedia.org/wiki/Virtual_reality"></iframe></div>
@@ -368,19 +362,15 @@ function placePanels() {
   const up = new THREE.Vector3(0, 1, 0);
   const right = new THREE.Vector3().crossVectors(f, up).normalize();
 
-  // YouTube slightly up-left
   vid.position.copy(f).multiplyScalar(1550).addScaledVector(right, -340).add(new THREE.Vector3(0, 180, 0));
   vid.lookAt(0, 0, 0);
 
-  // Virtual keyboard slightly right
   kb.position.copy(f).multiplyScalar(1480).addScaledVector(right, 340).add(new THREE.Vector3(0, -100, 0));
   kb.lookAt(0, 0, 0);
 
-  // Clock top-left
   clk.position.copy(f).multiplyScalar(1450).addScaledVector(right, -640).add(new THREE.Vector3(0, 420, 0));
   clk.lookAt(0, 0, 0);
 
-  // Browser center-right
   web.position.copy(f).multiplyScalar(1500).addScaledVector(right, 480).add(new THREE.Vector3(0, 120, 0));
   web.lookAt(0, 0, 0);
 
@@ -388,7 +378,7 @@ function placePanels() {
 }
 placePanels();
 
-/* ---------- WebGL 3D Scene: Ringed Planet + Extra Objects ---------- */
+/* ---------- WebGL 3D Scene ---------- */
 const objects3D = [];
 
 function addRingedPlanet() {
@@ -638,16 +628,13 @@ function loop(now) {
   const ew = eyeW();
 
   if (vrMode) {
-    // 1. Background (camera passthrough or Space) on BOTH eyes
     drawEyeBackground(ex, 0, ew);
     drawEyeBackground(ex, ew, W - ew);
 
-    // 2. CSS3D panels (YouTube, keyboard, clock, browser) on BOTH eyes
     syncMirrors();
     css.render(scene, stereoCam.cameraL);
     cssR.render(sceneR, stereoCam.cameraR);
 
-    // 3. WebGL 3D ringed planet & objects on BOTH eyes
     gl.setScissorTest(true);
     gl.setViewport(0, 0, ew, H);
     gl.setScissor(0, 0, ew, H);
@@ -658,7 +645,6 @@ function loop(now) {
     gl.render(glScene, stereoCam.cameraR);
     gl.setScissorTest(false);
 
-    // 4. Air drawing, game bubbles & hand skeleton on BOTH eyes
     drawEyeOverlays(fx, hx, 0, ew);
     drawEyeOverlays(fx, hx, ew, W - ew);
   } else {
@@ -714,7 +700,6 @@ function openBrowserFromText(text) {
 }
 
 document.addEventListener('click', async e => {
-  // Virtual keyboard buttons
   const kbtn = e.target.closest('button[data-kb]');
   if (kbtn) {
     const inp = $('#kbInput');
@@ -729,7 +714,6 @@ document.addEventListener('click', async e => {
     return;
   }
 
-  // Menu & panel buttons
   const btn = e.target.closest('button[data-act]');
   if (!btn) return;
   const act = btn.dataset.act;
