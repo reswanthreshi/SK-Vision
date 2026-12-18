@@ -1,24 +1,18 @@
 <!DOCTYPE html>
-
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>SK Vision</title>
+<title>SK Vision · VR Edition</title>
 <style>
-/* VOICE: playful tech demo, Quest-like calm glass
-   IDEA: a mixed-reality headset home screen living in your room
-   PICTURE: floating glass screens + real 3D objects over the live camera, ghost hands
-   COLOUR and TYPE: near-black glass, white ink, cyan #5ee0ff accent; system UI font
-   LAYOUT: full-bleed camera, 3D panels, small HUD chip + menu sheet + tool bars */
-:root{--acc:#5ee0ff;--glass:rgba(18,20,28,.78);--ink:#f4f7ff}
+:root{--acc:#5ee0ff;--glass:rgba(18,20,28,.82);--ink:#f4f7ff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
 
 /* VR Split-Screen Containers */
-#vrRig{position:fixed;inset:0;overflow:hidden;background:#000}
-body.vr-on #vrRig{width:50%;right:auto;border-right:1px solid rgba(255,255,255,.15)}
+#vrRig{position:fixed;inset:0;overflow:hidden;background:#000;z-index:1}
+body.vr-on #vrRig{width:50%;right:auto;border-right:1px solid rgba(94,224,255,.35)}
 #vrRight{display:none;position:fixed;left:50%;top:0;width:50%;height:100%;overflow:hidden;pointer-events:none;background:#000;z-index:1}
 body.vr-on #vrRight{display:block}
 #camR,#vrWorldR,#vrRightC{position:absolute;inset:0;width:100%;height:100%}
@@ -34,24 +28,24 @@ body.vr-on #vrRight{display:block}
 #gl{z-index:3}#fx{z-index:4}#hands{z-index:5}
 #world{position:absolute;inset:0;z-index:2}
 #world>div{pointer-events:none}
+
 .panel{pointer-events:auto;touch-action:none;background:var(--glass);border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:14px;color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.45);outline:3px solid transparent;outline-offset:4px;transition:outline-color .15s}
 .panel.aim{outline-color:rgba(94,224,255,.45)}
 .panel.held{outline-color:var(--acc)}
 .panel[hidden]{display:none}
-.scr{border-radius:16px;overflow:hidden;background:#000;aspect-ratio:16/9}
-.scr{transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.scr{border-radius:16px;overflow:hidden;background:#000;aspect-ratio:16/9;transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .scr iframe{width:100%;height:100%;border:0;display:block}
 .scr canvas{width:100%;height:100%;display:block;background:#000}
 .grab{height:34px;display:flex;align-items:center;justify-content:center}
 .grab::after{content:"";width:150px;height:9px;border-radius:9px;background:rgba(255,255,255,.4)}
 .held .grab::after{background:var(--acc)}
 .bar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-button{font:600 18px/1 inherit;color:var(--ink);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:999px;min-height:54px;padding:0 20px;cursor:pointer;transition:transform .12s,background .12s}
+button{font:600 17px/1 inherit;color:var(--ink);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:999px;min-height:50px;padding:0 18px;cursor:pointer;transition:transform .12s,background .12s}
 button.hover{background:rgba(94,224,255,.25);border-color:var(--acc)}
 button.flash{transform:scale(.92);background:var(--acc);color:#001018}
 .wbar,.wlinks{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .wbar{margin-bottom:10px}.wlinks{margin-top:10px}
-.btn{display:inline-flex;align-items:center;font:600 18px/1 inherit;color:var(--ink);text-decoration:none;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:999px;min-height:54px;padding:0 20px}
+.btn{display:inline-flex;align-items:center;font:600 17px/1 inherit;color:var(--ink);text-decoration:none;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:999px;min-height:50px;padding:0 18px}
 .wbox{position:relative;height:540px;border-radius:16px;overflow:hidden;background:#fff}
 .wbox iframe{position:relative;z-index:1;width:100%;height:100%;border:0;display:block;background:transparent}
 .wtip{position:absolute;inset:auto 16px 16px;z-index:0;color:#334;font-size:17px;text-align:center}
@@ -68,24 +62,33 @@ button.flash{transform:scale(.92);background:var(--acc);color:#001018}
 .hrs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px;text-align:center;font-size:15px;color:#cdd5ea}
 .hrs div{background:rgba(255,255,255,.07);border-radius:12px;padding:6px 0}
 .hrs i{display:block;font-style:normal;font-size:22px}
-#hud{position:fixed;inset:0;z-index:10;pointer-events:none;padding:max(12px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}
-#chip{display:inline-flex;gap:10px;align-items:center;background:rgba(0,0,0,.5);border-radius:999px;padding:7px 14px;font-size:13px;color:#dfe6f5}
-#chip i{width:9px;height:9px;border-radius:50%;background:#ff5d6c;display:inline-block}
+
+/* HUD */
+#hud{position:fixed;inset:0;z-index:15;pointer-events:none;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+#topBar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#chip{display:inline-flex;gap:8px;align-items:center;background:rgba(0,0,0,.58);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:7px 12px;font-size:12px;color:#dfe6f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:65vw}
+#chip i{width:8px;height:8px;border-radius:50%;background:#ff5d6c;display:inline-block;flex-shrink:0}
 #chip i.ok{background:#3dff9a}
-#menuBtn{pointer-events:auto;position:absolute;right:14px;bottom:max(18px,env(safe-area-inset-bottom));background:var(--glass);min-height:60px;padding:0 26px}
-#vrBtn{pointer-events:auto;position:absolute;right:126px;bottom:max(18px,env(safe-area-inset-bottom));background:var(--glass);min-height:60px;padding:0 18px;font-size:16px}
-#vrBtn.sel{border-color:var(--acc);color:var(--acc);background:rgba(94,224,255,.18)}
-#fullBtn{pointer-events:auto;position:absolute;right:224px;bottom:max(18px,env(safe-area-inset-bottom));background:var(--glass);min-height:60px;width:60px;padding:0;font-size:24px}
-#fullBtn.sel{border-color:var(--acc);color:var(--acc)}
-#menu{pointer-events:auto;position:absolute;left:12px;right:12px;bottom:max(92px,calc(env(safe-area-inset-bottom) + 82px));background:var(--glass);border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:16px;display:grid;gap:10px;max-width:520px;margin:auto;max-height:calc(100% - 150px);overflow:auto}
+#topBtns{display:flex;gap:6px;pointer-events:auto;flex-shrink:0}
+#topBtns button{min-height:38px;padding:0 12px;font-size:13px;background:var(--glass)}
+#topBtns button.sel{border-color:var(--acc);color:var(--acc);background:rgba(94,224,255,.18)}
+
+/* Flexible bottom dock - never overlaps on narrow phones */
+#dock{position:absolute;left:10px;right:10px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
+#dock .grp{display:flex;align-items:center;gap:6px;pointer-events:auto}
+.hudb{background:var(--glass);min-height:50px;min-width:50px;padding:0 12px;font-size:20px;display:inline-flex;align-items:center;justify-content:center}
+#vrBtn{background:var(--glass);min-height:50px;padding:0 14px;font-size:14px;font-weight:700;white-space:nowrap}
+#vrBtn.sel,#fullBtn.sel{border-color:var(--acc);color:var(--acc);background:rgba(94,224,255,.2)}
+#menuBtn{background:var(--glass);min-height:50px;padding:0 18px;font-size:15px}
+
+#menu{pointer-events:auto;position:absolute;left:12px;right:12px;bottom:max(78px,calc(env(safe-area-inset-bottom) + 68px));background:var(--glass);border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:16px;display:grid;gap:10px;max-width:520px;margin:auto;max-height:calc(100% - 140px);overflow:auto}
 #menu[hidden],.tbar[hidden],#ring[hidden],#shot[hidden]{display:none}
-.hudb{pointer-events:auto;position:absolute;bottom:max(18px,env(safe-area-inset-bottom));background:var(--glass);min-height:60px;width:62px;padding:0;font-size:24px}
-#shot{pointer-events:auto;position:absolute;inset:0;background:rgba(0,0,0,.88);display:grid;place-content:center;gap:12px;padding:24px;text-align:center;z-index:3}
+#shot{pointer-events:auto;position:absolute;inset:0;background:rgba(0,0,0,.88);display:grid;place-content:center;gap:12px;padding:24px;text-align:center;z-index:30}
 #shot img{max-width:84vw;max-height:66vh;border-radius:18px;border:1px solid rgba(255,255,255,.3);-webkit-touch-callout:default}
 #shot p{margin:0;color:#cdd5ea}
 .pctl{position:absolute;top:-92px;right:10px;display:flex;gap:12px}
 .pctl button{width:80px;min-height:80px;padding:0;font-size:40px;background:var(--glass)}
-#flatBar{top:auto;bottom:max(92px,calc(env(safe-area-inset-bottom) + 84px))}
+#flatBar{top:auto;bottom:max(82px,calc(env(safe-area-inset-bottom) + 72px))}
 #ring{position:absolute;left:0;top:0;width:0;height:0;pointer-events:auto;will-change:transform}
 .app{position:absolute;width:58px;height:58px;margin:-29px 0 0 -29px;min-height:0;padding:0;border-radius:50%;font-size:26px;border:2px solid rgba(255,255,255,.3);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:pop .35s cubic-bezier(.2,1.4,.4,1) both}
 .app span{display:none;position:absolute;top:64px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:600;white-space:nowrap;text-shadow:0 1px 4px #000}
@@ -100,22 +103,27 @@ button.flash{transform:scale(.92);background:var(--acc);color:#001018}
 .key.wide{min-width:260px;font-size:18px}
 .kgo{background:var(--acc);color:#001018}
 .krow button:not(.key){min-height:56px}
-#menu h3{margin:4px 0 0;font-size:15px;color:#aab4cc;font-weight:600}
+#menu h3{margin:4px 0 0;font-size:14px;color:#aab4cc;font-weight:600}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 button.sel{border-color:var(--acc);color:var(--acc)}
-#url,#wurl,#castCode{flex:1;min-width:0;font:16px inherit;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:0 14px;min-height:54px}
-.tbar{pointer-events:auto;position:absolute;left:12px;right:12px;top:max(56px,calc(env(safe-area-inset-top) + 46px));display:flex;gap:8px;flex-wrap:wrap;justify-content:center;background:var(--glass);border-radius:22px;padding:10px;max-width:520px;margin:auto}
-.sw{width:54px;padding:0;border:3px solid rgba(255,255,255,.25)}
+#url,#wurl,#castCode{flex:1;min-width:0;font:16px inherit;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:0 14px;min-height:50px}
+.tbar{pointer-events:auto;position:absolute;left:12px;right:12px;top:max(58px,calc(env(safe-area-inset-top) + 48px));display:flex;gap:8px;flex-wrap:wrap;justify-content:center;background:var(--glass);border-radius:22px;padding:10px;max-width:520px;margin:auto}
+.sw{width:50px;padding:0;border:3px solid rgba(255,255,255,.25)}
 .sw.sel{border-color:#fff}
-#score{font:700 22px/54px inherit;padding:0 10px}
-#toast{position:absolute;left:50%;top:130px;transform:translateX(-50%);background:rgba(0,0,0,.75);padding:10px 16px;border-radius:14px;font-size:15px;opacity:0;transition:opacity .3s;width:max-content;max-width:88vw;text-align:center}
+#score{font:700 20px/50px inherit;padding:0 10px}
+#toast{position:absolute;left:50%;top:110px;transform:translateX(-50%);background:rgba(0,0,0,.8);border:1px solid rgba(94,224,255,.3);padding:10px 16px;border-radius:14px;font-size:14px;opacity:0;transition:opacity .3s;width:max-content;max-width:88vw;text-align:center;z-index:25}
+
+/* Start screen with obvious VR + Fullscreen badge */
 #start{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;background:radial-gradient(120% 80% at 50% 0%,#12324a 0%,#05070c 60%)}
 #start .card{max-width:440px;text-align:left}
-#start h1{font-size:46px;line-height:1.02;margin:0 0 12px;letter-spacing:-.02em}
+.badge{display:inline-block;background:rgba(94,224,255,.16);border:1px solid var(--acc);color:var(--acc);font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;margin-bottom:10px;letter-spacing:.03em}
+#start h1{font-size:44px;line-height:1.02;margin:0 0 10px;letter-spacing:-.02em}
 #start h1 span{color:var(--acc)}
-#start p{color:#c3cce0;margin:0 0 14px;font-size:17px}
-#start ul{margin:0 0 22px;padding-left:20px;color:#c3cce0}
-#go{width:100%;min-height:58px;font-size:19px;background:var(--acc);color:#001018;border:0}
+#start p{color:#c3cce0;margin:0 0 14px;font-size:16px}
+#start ul{margin:0 0 20px;padding-left:20px;color:#c3cce0;font-size:15px}
+.startBtns{display:flex;gap:10px;flex-wrap:wrap}
+#go{flex:1;min-height:56px;font-size:18px;background:var(--acc);color:#001018;border:0}
+#goFull{min-height:56px;font-size:15px;padding:0 16px;background:rgba(255,255,255,.12)}
 #st{margin-top:14px;font-size:15px;color:#9fe9ff;min-height:22px}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -138,7 +146,13 @@ button.sel{border-color:var(--acc);color:var(--acc)}
 </div>
 
 <div id="hud">
-  <div id="chip"><i id="dot"></i><span id="chipT">Starting…</span></div>
+  <div id="topBar">
+    <div id="chip"><i id="dot"></i><span id="chipT">Starting…</span></div>
+    <div id="topBtns">
+      <button id="topFull" data-act="full" title="Full Screen">⛶ Full</button>
+      <button id="topVR" data-act="vr" title="VR Split Screen">🥽 VR</button>
+    </div>
+  </div>
   <div class="tbar" id="drawBar" hidden>
     <button class="sw sel" data-act="col" data-c="#5ee0ff" style="background:#5ee0ff"></button>
     <button class="sw" data-act="col" data-c="#ff4f9a" style="background:#ff4f9a"></button>
@@ -153,10 +167,10 @@ button.sel{border-color:var(--acc);color:var(--acc)}
   <div id="toast"></div>
   <div id="ring" hidden></div>
   <div id="menu" hidden>
+    <h3>VR &amp; Display</h3>
+    <div class="row"><button data-act="vr" id="bVR">🥽 VR Split: Off</button><button data-act="full" id="bFull">⛶ Full Screen</button></div>
     <h3>Play</h3>
     <div class="row"><button data-act="draw">Air draw</button><button data-act="game">Pop game</button><button data-act="obj">Add 3D object</button><button data-act="stHere">Stocks</button></div>
-    <h3>View</h3>
-    <div class="row"><button data-act="vr" id="bVR">VR Split: Off</button><button data-act="full" id="bFull">Full Screen</button></div>
     <h3>World</h3>
     <div class="row"><button data-act="room" id="bRoom" class="sel">My room</button><button data-act="space" id="bSpace">Space</button></div>
     <h3>PS5 cast</h3>
@@ -171,25 +185,37 @@ button.sel{border-color:var(--acc);color:var(--acc)}
     <div class="row"><input id="url" placeholder="Paste a YouTube link" inputmode="url" autocomplete="off"><button data-act="load">Play</button></div>
     <div class="row"><button data-act="close">Close menu</button></div>
   </div>
-  <button id="fullBtn" data-act="full" aria-label="Full Screen" title="Full Screen">⛶</button>
-  <button id="vrBtn" data-act="vr" aria-label="VR Split Screen" title="VR Split Screen">🥽 VR</button>
-  <button id="menuBtn" data-act="menu">Menu</button>
-  <button id="shotBtn" class="hudb" data-act="snap" style="left:14px">📸</button>
-  <button id="sndBtn" class="hudb" data-act="sound" style="left:88px">🔊</button>
+
+  <div id="dock">
+    <div class="grp">
+      <button id="shotBtn" class="hudb" data-act="snap" aria-label="Snapshot">📸</button>
+      <button id="sndBtn" class="hudb" data-act="sound" aria-label="Sound">🔊</button>
+    </div>
+    <div class="grp">
+      <button id="fullBtn" class="hudb" data-act="full" aria-label="Full Screen" title="Full Screen">⛶</button>
+      <button id="vrBtn" data-act="vr" aria-label="VR Split Screen" title="VR Split Screen">🥽 VR</button>
+      <button id="menuBtn" data-act="menu">Menu</button>
+    </div>
+  </div>
+
   <div id="shot" hidden><img id="shotImg" alt="SK Vision snapshot"><p>Long-press the picture to save it to Photos</p>
     <div class="row" style="justify-content:center"><button id="shareB">Share</button><button data-act="shotClose">Close</button></div></div>
 </div>
 
 <div id="start">
   <div class="card">
+    <div class="badge">🥽 VR Split-Screen + ⛶ Fullscreen Edition</div>
     <h1>SK <span>Vision</span></h1>
-    <p>Your iPhone as a mini mixed-reality headset. Camera passthrough, hand tracking, floating screens, 3D objects and games, all in the browser.</p>
+    <p>Mixed-reality home screen in your browser with side-by-side VR headset view, fullscreen mode, camera passthrough, hand tracking, floating screens, and 3D objects.</p>
     <ul>
-      <li>Open this in Safari and allow camera, motion and location (for weather)</li>
-      <li>Hold the phone in one hand, keep your other hand in front of the back camera</li>
-      <li>Good light makes hand tracking much better</li>
+      <li>Tap <b>Start</b> and allow camera, motion, and location (for weather)</li>
+      <li>Rotate your phone sideways and tap <b>🥽 VR</b> for identical dual-eye headset view</li>
+      <li>Tap <b>⛶</b> anytime for fullscreen mode</li>
     </ul>
-    <button id="go">Start</button>
+    <div class="startBtns">
+      <button id="go">Start</button>
+      <button id="goFull" type="button" data-act="full">⛶ Fullscreen</button>
+    </div>
     <div id="st"></div>
   </div>
 </div>
@@ -223,7 +249,7 @@ function resize(){
   camera.aspect = W / H; camera.updateProjectionMatrix();
   css.setSize(W, H);
   gl.setPixelRatio(DPR); gl.setSize(W, H, false);
-  for (const c of [hc, env, fxc, vrRightC]){ c.width = Math.max(1, W * DPR); c.height = Math.max(1, H * DPR); }
+  for (const c of [hc, env, fxc, vrRightC]){ c.width = Math.max(1, Math.floor(W * DPR)); c.height = Math.max(1, Math.floor(H * DPR)); }
   for (const x of [hx, ex, fx, vrRx]) x.setTransform(DPR, 0, 0, DPR, 0, 0);
   if (vrMode && vrWorldR.firstChild){
     vrWorldR.firstChild.style.width = W + 'px';
@@ -233,7 +259,7 @@ function resize(){
 addEventListener('resize', resize); resize();
 const focal = () => (H / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
 
-/* ---------- VR Split-Screen mirror (exact duplicate on both sides) ---------- */
+/* ---------- VR Split-Screen mirror (exact duplicate on both eyes) ---------- */
 let vrClonePanels = [];
 function buildVRClone(){
   vrWorldR.innerHTML = '';
@@ -248,7 +274,6 @@ function buildVRClone(){
   origPanels.forEach((op, i) => {
     const cp = clonePanels[i];
     if (!cp) return;
-    // Keep cloned iframes muted so audio never plays twice
     const ifr = cp.querySelector('iframe');
     if (ifr && ifr.src){
       let u = ifr.src;
@@ -265,18 +290,13 @@ function buildVRClone(){
 
 function syncVRRight(){
   if (!vrMode) return;
-  // Sync Space background / Camera / 3D WebGL / FX / Hands pixels onto right canvas
   vrRx.clearRect(0, 0, W, H);
-  if (world === 'space'){
-    vrRx.drawImage(env, 0, 0, W, H);
-  }
+  if (world === 'space') vrRx.drawImage(env, 0, 0, W, H);
   vrRx.drawImage($('#gl'), 0, 0, W, H);
   vrRx.drawImage(fxc, 0, 0, W, H);
   vrRx.drawImage(hc, 0, 0, W, H);
 
-  // Sync CSS3D container & panel transforms + visibility
-  const srcRoot = css.domElement;
-  const dstRoot = vrWorldR.firstChild;
+  const srcRoot = css.domElement, dstRoot = vrWorldR.firstChild;
   if (srcRoot && dstRoot){
     dstRoot.style.perspective = srcRoot.style.perspective;
     const srcCam = srcRoot.firstChild, dstCam = dstRoot.firstChild;
@@ -294,15 +314,9 @@ function syncVRRight(){
       cp.style.visibility = op.style.visibility;
       if (op.classList.contains('held') !== cp.classList.contains('held')) cp.classList.toggle('held', op.classList.contains('held'));
       if (op.classList.contains('aim') !== cp.classList.contains('aim')) cp.classList.toggle('aim', op.classList.contains('aim'));
-      // Mirror clock/weather text updates cheaply
-      if (op.classList.contains('clockp') || op.classList.contains('wxp')){
-        cp.innerHTML = op.innerHTML;
-      }
-      // Mirror PS5 canvas if visible
+      if (op.classList.contains('clockp') || op.classList.contains('wxp')) cp.innerHTML = op.innerHTML;
       const oc = op.querySelector('canvas.castC'), cc = cp.querySelector('canvas.castC');
-      if (oc && cc && !op.hidden){
-        cc.getContext('2d').drawImage(oc, 0, 0, cc.width, cc.height);
-      }
+      if (oc && cc && !op.hidden) cc.getContext('2d').drawImage(oc, 0, 0, cc.width, cc.height);
     }
   }
 }
@@ -310,9 +324,15 @@ function syncVRRight(){
 function toggleVR(force){
   vrMode = force !== undefined ? !!force : !vrMode;
   document.body.classList.toggle('vr-on', vrMode);
-  const b1 = $('#vrBtn'), b2 = $('#bVR');
-  if (b1){ b1.classList.toggle('sel', vrMode); b1.textContent = vrMode ? '🥽 Exit VR' : '🥽 VR'; }
-  if (b2){ b2.classList.toggle('sel', vrMode); b2.textContent = vrMode ? 'VR Split: On' : 'VR Split: Off'; }
+  for (const id of ['#vrBtn', '#topVR', '#bVR']){
+    const el = $(id);
+    if (!el) continue;
+    el.classList.toggle('sel', vrMode);
+  }
+  const vb = $('#vrBtn'), tvb = $('#topVR'), bvr = $('#bVR');
+  if (vb) vb.textContent = vrMode ? '🥽 Exit VR' : '🥽 VR';
+  if (tvb) tvb.textContent = vrMode ? '🥽 Exit' : '🥽 VR';
+  if (bvr) bvr.textContent = vrMode ? '🥽 VR Split: On' : '🥽 VR Split: Off';
   camR.style.opacity = cam.style.opacity;
   if (vrMode){
     if (cam.srcObject && camR.srcObject !== cam.srcObject){
@@ -321,7 +341,7 @@ function toggleVR(force){
     }
     resize();
     buildVRClone();
-    toast('VR Split-Screen ON (both eyes identical)');
+    toast('VR Split-Screen ON · Both eyes identical');
   } else {
     vrWorldR.innerHTML = '';
     vrClonePanels = [];
@@ -338,7 +358,7 @@ function toggleFull(){
     if (!isFull){
       const fn = el.requestFullscreen || el.webkitRequestFullscreen;
       if (fn) fn.call(el);
-      else toast('Add to Home Screen in Safari for true fullscreen');
+      else toast('In Safari iPhone, tap Share → Add to Home Screen for fullscreen');
     } else {
       const fn = doc.exitFullscreen || doc.webkitExitFullscreen;
       if (fn) fn.call(doc);
@@ -347,9 +367,14 @@ function toggleFull(){
 }
 function syncFullBtn(){
   const on = !!(document.fullscreenElement || document.webkitFullscreenElement);
-  const b1 = $('#fullBtn'), b2 = $('#bFull');
-  if (b1){ b1.classList.toggle('sel', on); b1.textContent = on ? '🗗' : '⛶'; }
-  if (b2){ b2.classList.toggle('sel', on); b2.textContent = on ? 'Exit Full Screen' : 'Full Screen'; }
+  for (const id of ['#fullBtn', '#topFull', '#bFull', '#goFull']){
+    const el = $(id);
+    if (el) el.classList.toggle('sel', on);
+  }
+  const fb = $('#fullBtn'), tfb = $('#topFull'), bf = $('#bFull');
+  if (fb) fb.textContent = on ? '🗗' : '⛶';
+  if (tfb) tfb.textContent = on ? '🗗 Exit' : '⛶ Full';
+  if (bf) bf.textContent = on ? 'Exit Full Screen' : '⛶ Full Screen';
 }
 document.addEventListener('fullscreenchange', () => { syncFullBtn(); resize(); });
 document.addEventListener('webkitfullscreenchange', () => { syncFullBtn(); resize(); });
@@ -430,7 +455,6 @@ function spInit(){
   const sc = document.createElement('script'); sc.src = 'https://open.spotify.com/embed/iframe-api/v1'; sc.async = true;
   sc.onerror = () => toast('Spotify could not load right now'); document.head.appendChild(sc);
 }
-/* PS5 cast: Mac (PS Remote Play window) -> WebRTC -> this screen */
 const ps = makePanel(`
   <div class="wbar"><b style="font-size:22px;align-self:center;margin-right:auto;padding-left:6px">🎮 PS5</b>
     <button data-act="psCode">Enter code</button><button data-act="gameMode" class="gmB">⚡ Game mode</button><button data-act="psUnmute" class="psSnd">🔊 Sound</button><button data-act="psClose">Close</button></div>
@@ -683,7 +707,6 @@ function setMode(m){
   mode = m; $('#drawBar').hidden = m !== 'draw'; $('#gameBar').hidden = m !== 'game';
   toggleMenu(false);
 }
-/* air drawing: strokes live in 3D, hand size sets depth */
 const strokes = []; let stroke = null, penColor = '#5ee0ff';
 let penLine = false;
 function onPanel(o, x, y){
@@ -696,7 +719,6 @@ function penPoint(x, y, size){
   const d = THREE.MathUtils.clamp(110000 / Math.max(size, 40), 450, 1700);
   return rayDir(x, y).multiplyScalar(d);
 }
-/* pop game */
 const balloons = [], parts = [];
 let game = null;
 function startGame(){
@@ -767,7 +789,7 @@ function drawFx(dt){
   fx.globalAlpha = 1;
 }
 
-/* ---------- actions (finger tap, point-and-hold, or pinch) ---------- */
+/* ---------- actions ---------- */
 const menu = $('#menu');
 const APPS = [
   ['YouTube', '▶', '#ff2d2d', 'ytHere'], ['Browser', '🌐', '#3d7cff', 'webHere'], ['Spotify', '♫', '#1db954', 'spotify'],
@@ -934,7 +956,7 @@ async function loadHands(st){
 let handsPaused = false;
 function track(now){
   if (handsPaused || !hl || cam.readyState < 2 || cam.currentTime === lastT) return;
-  if (now - lastTrackMs < 33) return; // gentle throttle to keep phone FPS smoother
+  if (now - lastTrackMs < 33) return;
   lastTrackMs = now;
   lastT = cam.currentTime;
   try { res = hl.detectForVideo(cam, now); frames++; } catch {}
@@ -1078,7 +1100,7 @@ function handle(dt){
   return hands.map(h => h[8]);
 }
 
-/* ---------- remember layout (saved on this phone) ---------- */
+/* ---------- remember layout ---------- */
 const LKEY = 'skv-layout-v1';
 let keepDraw = false; try { keepDraw = localStorage.getItem('skv-keepdraw') === '1'; } catch {}
 const NAMED = {vid, info, clock, wx, web, kb, stocks, sp, ps};
@@ -1100,7 +1122,7 @@ function saveLayout(){
 function restoreLayout(){
   homeYaw = yawOf(flatFwd());
   let L = null; try { L = JSON.parse(localStorage.getItem(LKEY) || 'null'); } catch {}
-  if (!L){ layout(); toast('Pinch Play to start, then tap 🔊 (bottom left) for sound'); return false; }
+  if (!L){ layout(); toast('Pinch Play to start, or tap 🥽 VR for headset view'); return false; }
   for (const [k, v] of Object.entries(L.panels || {})){
     const o = NAMED[k]; if (!o || !v.p) continue;
     o.userData.dist = v.d || o.userData.dist; o.position.copy(abs(v.p)); o.lookAt(0, 0, 0); o.element.hidden = !!v.h;
@@ -1114,11 +1136,11 @@ function restoreLayout(){
   $('#bKeep').textContent = 'Keep drawings: ' + (keepDraw ? 'On' : 'Off');
   if (keepDraw) for (const s of L.strokes || []){ if (s.on){ if (NAMED[s.on]) strokes.push({c: s.c, panel: NAMED[s.on], pts: s.pts.map(a => new THREE.Vector3().fromArray(a))}); } else strokes.push({c: s.c, pts: s.pts.map(abs)}); }
   setWorld(L.world === 'space' ? 'space' : 'room');
-  toast('Welcome back. Layout restored. Pinch Play, then tap 🔊 for sound');
+  toast('Layout restored · Tap 🥽 VR anytime');
   return true;
 }
 
-/* ---------- touch mode: lay one screen flat so finger taps reach the player inside it ---------- */
+/* ---------- touch mode ---------- */
 let flatO = null, flatSaved = null;
 function flatOn(o){
   if (flatO) flatOff();
@@ -1142,10 +1164,10 @@ function flatOff(){
   flatO = null; $('#flatBar').hidden = true;
 }
 
-/* ---------- snapshot: room + screens + 3D + drawings in one picture ---------- */
+/* ---------- snapshot ---------- */
 const PNAME = {vid: '▶ YouTube', info: 'Hand controls', clock: '', wx: '', web: '🌐 Browser', kb: '⌨ Keyboard', stocks: '📈 Stocks', sp: '♫ Spotify', ps: '🎮 PS5'};
 function snapshot(){
-  const c = document.createElement('canvas'); c.width = W * DPR; c.height = H * DPR;
+  const c = document.createElement('canvas'); c.width = Math.floor(W * DPR); c.height = Math.floor(H * DPR);
   const x = c.getContext('2d'); x.scale(DPR, DPR);
   if (world === 'room' && cam.videoWidth){ const vw = cam.videoWidth, vh = cam.videoHeight, s = Math.max(W / vw, H / vh); x.drawImage(cam, (W - vw * s) / 2, (H - vh * s) / 2, vw * s, vh * s); }
   else { x.drawImage(env, 0, 0, W, H); }
@@ -1190,7 +1212,7 @@ function loop(now){
   if (now - fpsT > 1000){
     fps = frames; frames = 0; fpsT = now;
     $('#dot').classList.toggle('ok', tips.length > 0);
-    $('#chipT').textContent = (hl ? (sides ? 'Hands: ' + sides : 'Show your hand') + ` · ${fps} fps` : 'Hands off') + (motionOK && ori ? ' · Motion on' : ' · Motion off') + (vrMode ? ' · VR' : '');
+    $('#chipT').textContent = (hl ? (sides ? 'Hands: ' + sides : 'Show hand') + ` · ${fps} fps` : 'Hands off') + (motionOK && ori ? ' · Motion' : ' · No motion') + (vrMode ? ' · VR' : '');
   }
   requestAnimationFrame(loop);
 }
@@ -1215,7 +1237,7 @@ $('#go').addEventListener('click', async () => {
     await cam.play();
     camR.play().catch(() => {});
   } catch {
-    st('Camera blocked. Open this link in Safari and allow camera access.'); $('#go').disabled = false; return;
+    st('Camera blocked. Open this link in Safari/Chrome and allow camera access.'); $('#go').disabled = false; return;
   }
   st('Loading hand tracking (about 8 MB)…');
   try { await loadHands(st); } catch { toast('Hand tracking failed to load. Finger taps still work'); }
