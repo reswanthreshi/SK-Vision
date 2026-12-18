@@ -15,12 +15,24 @@
 :root{--acc:#5ee0ff;--glass:rgba(18,20,28,.78);--ink:#f4f7ff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
-#cam,#env,#gl,#fx,#hands{position:fixed;inset:0;width:100%;height:100%}
+
+/* VR Split-Screen Containers */
+#vrRig{position:fixed;inset:0;overflow:hidden;background:#000}
+body.vr-on #vrRig{width:50%;right:auto;border-right:1px solid rgba(255,255,255,.15)}
+#vrRight{display:none;position:fixed;left:50%;top:0;width:50%;height:100%;overflow:hidden;pointer-events:none;background:#000;z-index:1}
+body.vr-on #vrRight{display:block}
+#camR,#vrWorldR,#vrRightC{position:absolute;inset:0;width:100%;height:100%}
+#camR{object-fit:cover;transition:opacity .5s}
+#vrWorldR{z-index:2;pointer-events:none}
+#vrWorldR>div{pointer-events:none}
+#vrRightC{z-index:5;pointer-events:none}
+
+#cam,#env,#gl,#fx,#hands{position:absolute;inset:0;width:100%;height:100%}
 #cam{object-fit:cover;transition:opacity .5s}
 #env{display:none}
 #gl,#fx,#hands{pointer-events:none}
 #gl{z-index:3}#fx{z-index:4}#hands{z-index:5}
-#world{position:fixed;inset:0;z-index:2}
+#world{position:absolute;inset:0;z-index:2}
 #world>div{pointer-events:none}
 .panel{pointer-events:auto;touch-action:none;background:var(--glass);border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:14px;color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.45);outline:3px solid transparent;outline-offset:4px;transition:outline-color .15s}
 .panel.aim{outline-color:rgba(94,224,255,.45)}
@@ -56,11 +68,15 @@ button.flash{transform:scale(.92);background:var(--acc);color:#001018}
 .hrs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px;text-align:center;font-size:15px;color:#cdd5ea}
 .hrs div{background:rgba(255,255,255,.07);border-radius:12px;padding:6px 0}
 .hrs i{display:block;font-style:normal;font-size:22px}
-#hud{position:fixed;inset:0;z-index:6;pointer-events:none;padding:max(12px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}
+#hud{position:fixed;inset:0;z-index:10;pointer-events:none;padding:max(12px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}
 #chip{display:inline-flex;gap:10px;align-items:center;background:rgba(0,0,0,.5);border-radius:999px;padding:7px 14px;font-size:13px;color:#dfe6f5}
 #chip i{width:9px;height:9px;border-radius:50%;background:#ff5d6c;display:inline-block}
 #chip i.ok{background:#3dff9a}
 #menuBtn{pointer-events:auto;position:absolute;right:14px;bottom:max(18px,env(safe-area-inset-bottom));background:var(--glass);min-height:60px;padding:0 26px}
+#vrBtn{pointer-events:auto;position:absolute;right:126px;bottom:max(18px,env(safe-area-inset-bottom));background:var(--glass);min-height:60px;padding:0 18px;font-size:16px}
+#vrBtn.sel{border-color:var(--acc);color:var(--acc);background:rgba(94,224,255,.18)}
+#fullBtn{pointer-events:auto;position:absolute;right:224px;bottom:max(18px,env(safe-area-inset-bottom));background:var(--glass);min-height:60px;width:60px;padding:0;font-size:24px}
+#fullBtn.sel{border-color:var(--acc);color:var(--acc)}
 #menu{pointer-events:auto;position:absolute;left:12px;right:12px;bottom:max(92px,calc(env(safe-area-inset-bottom) + 82px));background:var(--glass);border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:16px;display:grid;gap:10px;max-width:520px;margin:auto;max-height:calc(100% - 150px);overflow:auto}
 #menu[hidden],.tbar[hidden],#ring[hidden],#shot[hidden]{display:none}
 .hudb{pointer-events:auto;position:absolute;bottom:max(18px,env(safe-area-inset-bottom));background:var(--glass);min-height:60px;width:62px;padding:0;font-size:24px}
@@ -93,7 +109,7 @@ button.sel{border-color:var(--acc);color:var(--acc)}
 .sw.sel{border-color:#fff}
 #score{font:700 22px/54px inherit;padding:0 10px}
 #toast{position:absolute;left:50%;top:130px;transform:translateX(-50%);background:rgba(0,0,0,.75);padding:10px 16px;border-radius:14px;font-size:15px;opacity:0;transition:opacity .3s;width:max-content;max-width:88vw;text-align:center}
-#start{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:24px;background:radial-gradient(120% 80% at 50% 0%,#12324a 0%,#05070c 60%)}
+#start{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;background:radial-gradient(120% 80% at 50% 0%,#12324a 0%,#05070c 60%)}
 #start .card{max-width:440px;text-align:left}
 #start h1{font-size:46px;line-height:1.02;margin:0 0 12px;letter-spacing:-.02em}
 #start h1 span{color:var(--acc)}
@@ -105,12 +121,21 @@ button.sel{border-color:var(--acc);color:var(--acc)}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
-<video id="cam" playsinline muted autoplay></video>
-<canvas id="env"></canvas>
-<canvas id="gl"></canvas>
-<div id="world"></div>
-<canvas id="fx"></canvas>
-<canvas id="hands"></canvas>
+
+<div id="vrRig">
+  <video id="cam" playsinline muted autoplay></video>
+  <canvas id="env"></canvas>
+  <canvas id="gl"></canvas>
+  <div id="world"></div>
+  <canvas id="fx"></canvas>
+  <canvas id="hands"></canvas>
+</div>
+
+<div id="vrRight" aria-hidden="true">
+  <video id="camR" playsinline muted autoplay></video>
+  <div id="vrWorldR"></div>
+  <canvas id="vrRightC"></canvas>
+</div>
 
 <div id="hud">
   <div id="chip"><i id="dot"></i><span id="chipT">Starting…</span></div>
@@ -130,6 +155,8 @@ button.sel{border-color:var(--acc);color:var(--acc)}
   <div id="menu" hidden>
     <h3>Play</h3>
     <div class="row"><button data-act="draw">Air draw</button><button data-act="game">Pop game</button><button data-act="obj">Add 3D object</button><button data-act="stHere">Stocks</button></div>
+    <h3>View</h3>
+    <div class="row"><button data-act="vr" id="bVR">VR Split: Off</button><button data-act="full" id="bFull">Full Screen</button></div>
     <h3>World</h3>
     <div class="row"><button data-act="room" id="bRoom" class="sel">My room</button><button data-act="space" id="bSpace">Space</button></div>
     <h3>PS5 cast</h3>
@@ -144,6 +171,8 @@ button.sel{border-color:var(--acc);color:var(--acc)}
     <div class="row"><input id="url" placeholder="Paste a YouTube link" inputmode="url" autocomplete="off"><button data-act="load">Play</button></div>
     <div class="row"><button data-act="close">Close menu</button></div>
   </div>
+  <button id="fullBtn" data-act="full" aria-label="Full Screen" title="Full Screen">⛶</button>
+  <button id="vrBtn" data-act="vr" aria-label="VR Split Screen" title="VR Split Screen">🥽 VR</button>
   <button id="menuBtn" data-act="menu">Menu</button>
   <button id="shotBtn" class="hudb" data-act="snap" style="left:14px">📸</button>
   <button id="sndBtn" class="hudb" data-act="sound" style="left:88px">🔊</button>
@@ -170,29 +199,160 @@ import * as THREE from 'three';
 import {CSS3DRenderer, CSS3DObject} from 'three/addons/renderers/CSS3DRenderer.js';
 {
 const $ = s => document.querySelector(s);
-const cam = $('#cam'), env = $('#env'), hc = $('#hands'), fxc = $('#fx');
+const cam = $('#cam'), camR = $('#camR'), env = $('#env'), hc = $('#hands'), fxc = $('#fx');
+const vrRightC = $('#vrRightC'), vrRx = vrRightC.getContext('2d'), vrWorldR = $('#vrWorldR');
 const hx = hc.getContext('2d'), ex = env.getContext('2d'), fx = fxc.getContext('2d');
+let vrMode = false;
 let W = innerWidth, H = innerHeight;
-const DPR = Math.min(devicePixelRatio || 1, 2);
+let DPR = Math.min(devicePixelRatio || 1, 1.25);
 const UP = new THREE.Vector3(0, 1, 0);
 
 /* ---------- renderers: CSS3D for screens, WebGL for 3D objects ---------- */
 const camera = new THREE.PerspectiveCamera(66, W / H, 1, 20000);
 const scene = new THREE.Scene(), glScene = new THREE.Scene();
 const css = new CSS3DRenderer(); $('#world').appendChild(css.domElement);
-const gl = new THREE.WebGLRenderer({canvas: $('#gl'), alpha: true, antialias: true});
+const gl = new THREE.WebGLRenderer({canvas: $('#gl'), alpha: true, antialias: true, powerPreference: 'high-performance'});
 gl.setPixelRatio(DPR); gl.setClearColor(0x000000, 0);
 glScene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.6));
 const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(800, 1600, 900); glScene.add(sun);
+
 function resize(){
-  W = innerWidth; H = innerHeight;
+  DPR = vrMode ? 1 : Math.min(devicePixelRatio || 1, 1.25);
+  W = vrMode ? Math.floor(innerWidth / 2) : innerWidth;
+  H = innerHeight;
   camera.aspect = W / H; camera.updateProjectionMatrix();
-  css.setSize(W, H); gl.setSize(W, H, false);
-  for (const c of [hc, env, fxc]){ c.width = W * DPR; c.height = H * DPR; }
-  for (const x of [hx, ex, fx]) x.setTransform(DPR, 0, 0, DPR, 0, 0);
+  css.setSize(W, H);
+  gl.setPixelRatio(DPR); gl.setSize(W, H, false);
+  for (const c of [hc, env, fxc, vrRightC]){ c.width = Math.max(1, W * DPR); c.height = Math.max(1, H * DPR); }
+  for (const x of [hx, ex, fx, vrRx]) x.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (vrMode && vrWorldR.firstChild){
+    vrWorldR.firstChild.style.width = W + 'px';
+    vrWorldR.firstChild.style.height = H + 'px';
+  }
 }
 addEventListener('resize', resize); resize();
 const focal = () => (H / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+
+/* ---------- VR Split-Screen mirror (exact duplicate on both sides) ---------- */
+let vrClonePanels = [];
+function buildVRClone(){
+  vrWorldR.innerHTML = '';
+  vrClonePanels = [];
+  if (!css.domElement) return;
+  const cloneRoot = css.domElement.cloneNode(true);
+  cloneRoot.style.pointerEvents = 'none';
+  cloneRoot.style.width = W + 'px';
+  cloneRoot.style.height = H + 'px';
+  const origPanels = css.domElement.querySelectorAll('.panel');
+  const clonePanels = cloneRoot.querySelectorAll('.panel');
+  origPanels.forEach((op, i) => {
+    const cp = clonePanels[i];
+    if (!cp) return;
+    // Keep cloned iframes muted so audio never plays twice
+    const ifr = cp.querySelector('iframe');
+    if (ifr && ifr.src){
+      let u = ifr.src;
+      if (/youtube\.com\/embed/.test(u)){
+        u = u.replace(/mute=\d/, 'mute=1');
+        if (!/mute=/.test(u)) u += (u.includes('?') ? '&' : '?') + 'mute=1';
+      }
+      ifr.src = u;
+    }
+    vrClonePanels.push([op, cp]);
+  });
+  vrWorldR.appendChild(cloneRoot);
+}
+
+function syncVRRight(){
+  if (!vrMode) return;
+  // Sync Space background / Camera / 3D WebGL / FX / Hands pixels onto right canvas
+  vrRx.clearRect(0, 0, W, H);
+  if (world === 'space'){
+    vrRx.drawImage(env, 0, 0, W, H);
+  }
+  vrRx.drawImage($('#gl'), 0, 0, W, H);
+  vrRx.drawImage(fxc, 0, 0, W, H);
+  vrRx.drawImage(hc, 0, 0, W, H);
+
+  // Sync CSS3D container & panel transforms + visibility
+  const srcRoot = css.domElement;
+  const dstRoot = vrWorldR.firstChild;
+  if (srcRoot && dstRoot){
+    dstRoot.style.perspective = srcRoot.style.perspective;
+    const srcCam = srcRoot.firstChild, dstCam = dstRoot.firstChild;
+    if (srcCam && dstCam){
+      dstCam.style.transform = srcCam.style.transform;
+      dstCam.style.transformStyle = srcCam.style.transformStyle;
+      if (srcCam.firstChild && dstCam.firstChild){
+        dstCam.firstChild.style.transform = srcCam.firstChild.style.transform;
+        dstCam.firstChild.style.transformStyle = srcCam.firstChild.style.transformStyle;
+      }
+    }
+    for (const [op, cp] of vrClonePanels){
+      cp.style.transform = op.style.transform;
+      cp.hidden = op.hidden;
+      cp.style.visibility = op.style.visibility;
+      if (op.classList.contains('held') !== cp.classList.contains('held')) cp.classList.toggle('held', op.classList.contains('held'));
+      if (op.classList.contains('aim') !== cp.classList.contains('aim')) cp.classList.toggle('aim', op.classList.contains('aim'));
+      // Mirror clock/weather text updates cheaply
+      if (op.classList.contains('clockp') || op.classList.contains('wxp')){
+        cp.innerHTML = op.innerHTML;
+      }
+      // Mirror PS5 canvas if visible
+      const oc = op.querySelector('canvas.castC'), cc = cp.querySelector('canvas.castC');
+      if (oc && cc && !op.hidden){
+        cc.getContext('2d').drawImage(oc, 0, 0, cc.width, cc.height);
+      }
+    }
+  }
+}
+
+function toggleVR(force){
+  vrMode = force !== undefined ? !!force : !vrMode;
+  document.body.classList.toggle('vr-on', vrMode);
+  const b1 = $('#vrBtn'), b2 = $('#bVR');
+  if (b1){ b1.classList.toggle('sel', vrMode); b1.textContent = vrMode ? '🥽 Exit VR' : '🥽 VR'; }
+  if (b2){ b2.classList.toggle('sel', vrMode); b2.textContent = vrMode ? 'VR Split: On' : 'VR Split: Off'; }
+  camR.style.opacity = cam.style.opacity;
+  if (vrMode){
+    if (cam.srcObject && camR.srcObject !== cam.srcObject){
+      camR.srcObject = cam.srcObject;
+      camR.play().catch(() => {});
+    }
+    resize();
+    buildVRClone();
+    toast('VR Split-Screen ON (both eyes identical)');
+  } else {
+    vrWorldR.innerHTML = '';
+    vrClonePanels = [];
+    resize();
+    toast('VR Split-Screen OFF');
+  }
+}
+
+/* ---------- Fullscreen toggle ---------- */
+function toggleFull(){
+  const doc = document, el = doc.documentElement;
+  const isFull = doc.fullscreenElement || doc.webkitFullscreenElement;
+  try {
+    if (!isFull){
+      const fn = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (fn) fn.call(el);
+      else toast('Add to Home Screen in Safari for true fullscreen');
+    } else {
+      const fn = doc.exitFullscreen || doc.webkitExitFullscreen;
+      if (fn) fn.call(doc);
+    }
+  } catch { toast('Fullscreen blocked by browser'); }
+}
+function syncFullBtn(){
+  const on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const b1 = $('#fullBtn'), b2 = $('#bFull');
+  if (b1){ b1.classList.toggle('sel', on); b1.textContent = on ? '🗗' : '⛶'; }
+  if (b2){ b2.classList.toggle('sel', on); b2.textContent = on ? 'Exit Full Screen' : 'Full Screen'; }
+}
+document.addEventListener('fullscreenchange', () => { syncFullBtn(); resize(); });
+document.addEventListener('webkitfullscreenchange', () => { syncFullBtn(); resize(); });
 
 /* ---------- phone motion -> camera direction ---------- */
 let ori = null, motionOK = false;
@@ -278,8 +438,6 @@ const ps = makePanel(`
   <p class="sub psSt" style="margin:10px 6px 0">On your Mac open <b>raw.githack.com/Sudhakaran7/SK-Vision/main/cast.html</b> (Chrome is best), then Menu → PS5 cast → type the code.</p>`, 960, 'psp', 1950);
 ps.element.hidden = true;
 let castPeer = null;
-/* the stream plays in a tiny hidden <video>; frames are painted onto a canvas in the 3D screen
-   (iPhone drops video pictures inside tilted 3D layers, canvases don't have that bug) */
 const castV = document.createElement('video');
 castV.playsInline = true; castV.muted = true; castV.autoplay = true; castV.setAttribute('playsinline', '');
 castV.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';
@@ -330,6 +488,7 @@ stocks.element.hidden = true;
 function stockChart(sym, name){
   q(stocks, '.stTitle').textContent = name || sym;
   q(stocks, '.stf').src = 'https://s.tradingview.com/widgetembed/?symbol=' + encodeURIComponent(sym) + '&interval=D&theme=dark&style=1&locale=in&hidesidetoolbar=1&symboledit=1&saveimage=0&withdateranges=1';
+  if (vrMode) buildVRClone();
 }
 function stockOverview(){
   q(stocks, '.stTitle').textContent = 'Markets';
@@ -338,6 +497,7 @@ function stockOverview(){
            {title: 'Crypto', symbols: [{s: 'BITSTAMP:BTCUSD', d: 'Bitcoin'}, {s: 'BITSTAMP:ETHUSD', d: 'Ethereum'}]},
            {title: 'Forex & gold', symbols: [{s: 'FX_IDC:USDINR', d: 'USD/INR'}, {s: 'FX:EURUSD', d: 'EUR/USD'}, {s: 'TVC:GOLD', d: 'Gold'}, {s: 'TVC:USOIL', d: 'Crude oil'}]}]};
   q(stocks, '.stf').src = 'https://s.tradingview.com/embed-widget/market-overview/?locale=en#' + encodeURIComponent(JSON.stringify(cfg));
+  if (vrMode) buildVRClone();
 }
 let kText = '';
 const kShow = () => { q(kb, '.ktext').textContent = kText; };
@@ -348,6 +508,7 @@ function openWeb(u, push = true){
   if (push) webHist.push(u);
   q(web, '.wf').src = u; q(web, '.wOpen').href = u; toast('Loading… if it stays blank, tap Open in Safari');
   if (web.element.hidden) front(web);
+  if (vrMode) buildVRClone();
 }
 const clock = makePanel(`<div class="clk"><b class="t">--:--</b><span class="d"></span></div>`, 330, 'clockp');
 const wx = makePanel(`<div class="wx"><div class="wxTop"><b class="wxT">--°</b><span class="wxI">⛅</span></div>
@@ -412,6 +573,7 @@ function loadYT(id){
   f.onload = () => f.contentWindow.postMessage(JSON.stringify({event: 'listening', id: 1, channel: 'widget'}), '*');
   f.src = `https://www.youtube.com/embed/${id}?enablejsapi=1&playsinline=1&rel=0&mute=1${origin}`;
   syncBtns();
+  if (vrMode) buildVRClone();
 }
 addEventListener('message', e => {
   if (!/youtube/.test(e.origin)) return;
@@ -452,7 +614,7 @@ function drawEnv(){
   ex.globalAlpha = 1;
 }
 function setWorld(m){
-  world = m; cam.style.opacity = m === 'room' ? 1 : 0; env.style.display = m === 'space' ? 'block' : 'none';
+  world = m; cam.style.opacity = m === 'room' ? 1 : 0; camR.style.opacity = cam.style.opacity; env.style.display = m === 'space' ? 'block' : 'none';
   $('#bRoom').classList.toggle('sel', m === 'room'); $('#bSpace').classList.toggle('sel', m === 'space');
 }
 
@@ -607,13 +769,12 @@ function drawFx(dt){
 
 /* ---------- actions (finger tap, point-and-hold, or pinch) ---------- */
 const menu = $('#menu');
-/* palm launcher: open palm -> app ring around your hand */
 const APPS = [
   ['YouTube', '▶', '#ff2d2d', 'ytHere'], ['Browser', '🌐', '#3d7cff', 'webHere'], ['Spotify', '♫', '#1db954', 'spotify'],
   ['Maps', '📍', '#34a853', 'maps'], ['Keyboard', '⌨', '#6c7385', 'kb'], ['Draw', '✎', '#ff4f9a', 'draw'],
   ['Pop game', '🎈', '#ffb020', 'game'], ['3D', '🧊', '#14b8d6', 'obj'], ['Space', '✦', '#6b4cff', 'worldT'],
   ['Weather', '☀', '#f5a623', 'wxHere'], ['Instagram', '◎', '#d62976', 'ext', 'https://instagram.com'],
-  ['X', '𝕏', '#222', 'ext', 'https://x.com'], ['Stocks', '📈', '#0f9d58', 'stHere'], ['Netflix', 'N', '#e50914', 'ext', 'https://www.netflix.com'], ['Snapshot', '📸', '#ff7a1a', 'snap'], ['PS5', '🎮', '#2f5bd3', 'psHere'], ['Settings', '⚙', '#555b6e', 'menu']
+  ['X', '𝕏', '#222', 'ext', 'https://x.com'], ['Stocks', '📈', '#0f9d58', 'stHere'], ['Netflix', 'N', '#e50914', 'ext', 'https://www.netflix.com'], ['Snapshot', '📸', '#ff7a1a', 'snap'], ['PS5', '🎮', '#2f5bd3', 'psHere'], ['VR', '🥽', '#5ee0ff', 'vr'], ['Settings', '⚙', '#555b6e', 'menu']
 ];
 const ringEl = $('#ring');
 ringEl.innerHTML = APPS.map(([n, ic, c, a, u], i) => {
@@ -632,6 +793,7 @@ let toastT;
 function toast(t){ const el = $('#toast'); el.textContent = t; el.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => el.style.opacity = 0, 2200); }
 const acts = {
   menu: () => toggleMenu(), close: () => toggleMenu(false),
+  vr: () => toggleVR(), full: () => toggleFull(),
   play: () => ytCmd(ytState === 1 ? 'pauseVideo' : 'playVideo'),
   back: () => ytCmd('seekTo', [Math.max(0, ytTime - 10), true]),
   fwd: () => ytCmd('seekTo', [ytTime + 10, true]),
@@ -719,7 +881,7 @@ function panelAt(x, y){
   }
   return best && best.o;
 }
-let drag = null;  // {kind:'panel'|'obj', o, ...}
+let drag = null;
 function startDrag(kind, o, x, y){
   if (kind === 'panel'){ const c = scrOf(o.position); drag = {kind, o, ox: c[0] - x, oy: c[1] - y, span0: 0}; o.element.classList.add('held'); }
   else { drag = {kind, o, x0: x, y0: y, ry: o.rotation.y, rx: o.rotation.x, span0: 0}; o.userData.spin = false; }
@@ -739,7 +901,6 @@ function twoHandScale(span){
   if (drag.kind === 'panel') drag.o.userData.dist = THREE.MathUtils.clamp(drag.d0 / k, 420, 3000);
   else drag.o.scale.setScalar(THREE.MathUtils.clamp(drag.d0 * k, .3, 4));
 }
-/* finger fallback on screens and objects */
 let touchDrag = false;
 document.addEventListener('dblclick', e => { if (e.target.closest('[data-act],input,iframe')) return; const p = e.target.closest('.panel'); if (p) focusToggle(p._obj); });
 document.addEventListener('pointerdown', e => {
@@ -753,7 +914,7 @@ document.addEventListener('pointermove', e => { if (drag && touchDrag) dragTo(e.
 document.addEventListener('pointerup', () => { if (touchDrag){ endDrag(); touchDrag = false; } });
 
 /* ---------- hand tracking ---------- */
-let hl = null, res = null, lastT = -1, frames = 0, fps = 0, fpsT = performance.now();
+let hl = null, res = null, lastT = -1, lastTrackMs = 0, frames = 0, fps = 0, fpsT = performance.now();
 const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 const PALM = [0, 1, 5, 9, 13, 17];
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -773,6 +934,8 @@ async function loadHands(st){
 let handsPaused = false;
 function track(now){
   if (handsPaused || !hl || cam.readyState < 2 || cam.currentTime === lastT) return;
+  if (now - lastTrackMs < 33) return; // gentle throttle to keep phone FPS smoother
+  lastTrackMs = now;
   lastT = cam.currentTime;
   try { res = hl.detectForVideo(cam, now); frames++; } catch {}
 }
@@ -784,7 +947,7 @@ let dwellEl = null, dwellT = 0, dwellDone = null;
 const dwellNeed = () => hoverEl && hoverEl.classList.contains('key') ? .38 : hoverEl && hoverEl.classList.contains('app') ? .4 : .55;
 function pick(x, y){
   const el = document.elementFromPoint(x, y), b = el ? el.closest('[data-act]') : null;
-  if (b && mode !== 'ui' && !b.closest('#hud')) return null;   // drawing/game: screens ignore your hand
+  if (b && mode !== 'ui' && !b.closest('#hud')) return null;
   return b;
 }
 function setHover(el){ if (el === hoverEl) return; hoverEl && hoverEl.classList.remove('hover'); hoverEl = el; el && el.classList.add('hover'); }
@@ -799,7 +962,7 @@ function focusToggle(o){
 }
 function pinchStart(size){
   pinching = true;
-  const t = hoverEl || pick(cur.x, cur.y);        // sticky: use what you were aiming at before fingers closed
+  const t = hoverEl || pick(cur.x, cur.y);
   if (t){ run(t); return; }
   if (mode === 'draw'){
     const p = panelAt(cur.x, cur.y), loc = p && onPanel(p, cur.x, cur.y);
@@ -818,8 +981,6 @@ function pinchEnd(){
   if (pend && !drag && pend.video && performance.now() - pend.t < 350) playTimer = setTimeout(() => acts.play(), 380);
   pend = null; stroke = null; endDrag();
 }
-/* left/right hands (labels checked on iPhone back camera).
-   handCfg.pointer = which hand drives the cursor; more roles can be assigned later. */
 let swapLR = false; const handCfg = {pointer: 'R'}; let sides = '';
 function drawHand(P, size){
   hx.beginPath(); PALM.forEach((i, k) => k ? hx.lineTo(...P[i]) : hx.moveTo(...P[i])); hx.closePath();
@@ -855,12 +1016,10 @@ function handle(dt){
   const ext = (t, p) => dist(P[0], P[t]) > dist(P[0], P[p]) * 1.12;
   const pointing = ext(8, 6) && !ext(12, 10) && !ext(16, 14) && pd > .42;
 
-  // cursor: fingertip when pointing, between thumb and index otherwise
   const tx = pointing ? P[8][0] : (P[4][0] + P[8][0]) / 2, ty = pointing ? P[8][1] : (P[4][1] + P[8][1]) / 2;
   if (!cur.on){ cur.x = tx; cur.y = ty; cur.on = true; }
   const k = pinching ? .4 : .55; cur.x += (tx - cur.x) * k; cur.y += (ty - cur.y) * k;
 
-  // pinch (looser than v1 so it catches easier)
   if (!pinching && pd < .33) pinchStart(size);
   else if (pinching && pd > .5) pinchEnd();
   if (pend && !drag && (dist([cur.x, cur.y], [pend.x, pend.y]) > 18 || performance.now() - pend.t > 250)) startDrag('panel', pend.o, pend.x, pend.y);
@@ -881,16 +1040,13 @@ function handle(dt){
   const over = !pinching && mode === 'ui' && !hoverEl && panelAt(cur.x, cur.y);
   for (const o of panels) o.element.classList.toggle('aim', o === over || (drag && drag.o === o));
 
-  // point-and-hold to click
   if (pointing && !pinching && hoverEl && hoverEl !== dwellDone){
     if (hoverEl === dwellEl) dwellT += dt; else { dwellEl = hoverEl; dwellT = 0; }
     if (dwellT > dwellNeed()){ run(hoverEl); dwellDone = hoverEl; dwellT = 0; }
   } else { dwellT = 0; if (hoverEl !== dwellDone) dwellDone = null; if (!hoverEl) dwellDone = null; }
 
-  // fist (all four fingers curled) closes the app ring and the settings menu
   const isFist = Q => [[8, 6], [12, 10], [16, 14], [20, 18]].every(([t, p]) => dist(Q[0], Q[t]) < dist(Q[0], Q[p]) * 1.0);
   if (hands.some(isFist)){ fistT += dt; if (fistT > .25 && (ringOn || !menu.hidden)){ hideRing(); toggleMenu(false); fistT = -1; } } else fistT = 0;
-  // open palm (either hand) held still -> app ring around that hand
   const isOpen = Q => { const sz = dist(Q[0], Q[9]) || 1, e2 = (t, p) => dist(Q[0], Q[t]) > dist(Q[0], Q[p]) * 1.12;
     return dist(Q[4], Q[8]) / sz > .6 && [[8, 6], [12, 10], [16, 14], [20, 18]].every(([t, p]) => e2(t, p)); };
   const PH = hands.find(h => h !== P && isOpen(h)) || (isOpen(P) && !pinching ? P : null);
@@ -904,7 +1060,6 @@ function handle(dt){
     if (ringOn){ ringKeep -= dt; if (ringKeep <= 0) hideRing(); }
   }
 
-  // ray + cursor
   const hot = !!hoverEl || pinching || !!over;
   const g = hx.createLinearGradient(P[0][0], P[0][1], cur.x, cur.y);
   g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, hot ? 'rgba(94,224,255,.95)' : 'rgba(255,255,255,.8)');
@@ -920,7 +1075,7 @@ function handle(dt){
     hx.beginPath(); hx.arc(palmPos[0], palmPos[1], size * .7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, palmT / .9));
     hx.strokeStyle = '#5ee0ff'; hx.lineWidth = 6; hx.stroke();
   }
-  return hands.map(h => h[8]);   // fingertips, for the pop game
+  return hands.map(h => h[8]);
 }
 
 /* ---------- remember layout (saved on this phone) ---------- */
@@ -983,7 +1138,7 @@ function flatOff(){
   camEl.style.transform = flatSaved.camT; camEl.style.transformStyle = flatSaved.camS || 'preserve-3d'; el.style.transform = flatSaved.elT;
   for (const p of panels) p.element.style.visibility = '';
   $('#gl').style.visibility = '';
-  flatO.position.x += .01;   // make the 3D renderer redraw this screen
+  flatO.position.x += .01;
   flatO = null; $('#flatBar').hidden = true;
 }
 
@@ -1029,15 +1184,16 @@ function loop(now){
   updGame(dt, tips); animObjects(dt, now / 1000);
   if (world === 'space') drawEnv();
   drawFx(dt);
-  gl.render(glScene, camera); if (!flatO) css.render(scene, camera);
+  gl.render(glScene, camera);
+  if (!flatO) css.render(scene, camera);
+  if (vrMode) syncVRRight();
   if (now - fpsT > 1000){
     fps = frames; frames = 0; fpsT = now;
     $('#dot').classList.toggle('ok', tips.length > 0);
-    $('#chipT').textContent = (hl ? (sides ? 'Hands: ' + sides : 'Show your hand') + ` · ${fps} fps` : 'Hands off') + (motionOK && ori ? ' · Motion on' : ' · Motion off');
+    $('#chipT').textContent = (hl ? (sides ? 'Hands: ' + sides : 'Show your hand') + ` · ${fps} fps` : 'Hands off') + (motionOK && ori ? ' · Motion on' : ' · Motion off') + (vrMode ? ' · VR' : '');
   }
   requestAnimationFrame(loop);
 }
-/* finger touches also pop balloons */
 let touchTip = null;
 addEventListener('pointerdown', e => { if (mode === 'game') touchTip = [e.clientX, e.clientY]; });
 addEventListener('pointermove', e => { if (touchTip) touchTip = [e.clientX, e.clientY]; });
@@ -1055,7 +1211,9 @@ $('#go').addEventListener('click', async () => {
   try {
     st('Opening camera…');
     const s = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: 1280}, height: {ideal: 720}}});
-    cam.srcObject = s; await cam.play();
+    cam.srcObject = s; camR.srcObject = s;
+    await cam.play();
+    camR.play().catch(() => {});
   } catch {
     st('Camera blocked. Open this link in Safari and allow camera access.'); $('#go').disabled = false; return;
   }
